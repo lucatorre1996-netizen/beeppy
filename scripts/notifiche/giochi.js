@@ -1,0 +1,64 @@
+// Notifiche degli altri giochi di lucatorre.it (tabelle push_giochi: vedi
+// supabase/giochi.sql nel repository del sito). Senza --manda è una prova a vuoto.
+const URL = process.env.SUPABASE_URL;
+const SERVIZIO = process.env.SUPABASE_SERVICE_ROLE;
+const MANDA = process.argv.includes('--manda');
+const NOMI = { sponda: 'Sponda!' };
+const ORA = 3600 * 1000;
+
+const testa = { apikey: SERVIZIO, Authorization: `Bearer ${SERVIZIO}`, 'Content-Type': 'application/json' };
+async function api(percorso, opzioni = {}) {
+  const r = await fetch(`${URL}/rest/v1/${percorso}`, { ...opzioni, headers: { ...testa, ...opzioni.headers } });
+  if (!r.ok) throw new Error(`${percorso}: HTTP ${r.status} ${await r.text()}`);
+  const t = await r.text();
+  return t ? JSON.parse(t) : null;
+}
+
+const oraItaliana = Number(new Intl.DateTimeFormat('it-IT', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Europe/Rome' }).format(new Date()));
+
+let webpush;
+if (MANDA) {
+  webpush = (await import('web-push')).default;
+  webpush.setVapidDetails(process.env.VAPID_SUBJECT, process.env.VAPID_PUBLIC_KEY, process.env.VAPID_PRIVATE_KEY);
+}
+
+for (const [gioco, nome] of Object.entries(NOMI)) {
+  if (oraItaliana >= 23 || oraItaliana < 8) break;
+  const classifica = await api('rpc/classifica_gioco', { method: 'POST', body: JSON.stringify({ p_gioco: gioco, p_limit: 1000 }) });
+  const [iscrizioni, stati, livelli] = await Promise.all([
+    api(`push_giochi?gioco=eq.${gioco}`),
+    api(`push_giochi_stato?gioco=eq.${gioco}`),
+    api(`livelli?gioco=eq.${gioco}&select=user_id,quando`),
+  ]);
+  for (const utente of new Set(iscrizioni.map((i) => i.user_id))) {
+    const riga = classifica.find((c) => c.user_id === utente);
+    const prima = stati.find((s) => s.user_id === utente) || {};
+    const daInvio = prima.ultima_inviata ? Date.now() - Date.parse(prima.ultima_inviata) : Infinity;
+    const ultima = Math.max(0, ...livelli.filter((l) => l.user_id === utente).map((l) => Date.parse(l.quando)));
+    let messaggio = null;
+    if (riga && prima.posizione && riga.pos > prima.posizione && daInvio >= 6 * ORA) {
+      const sopra = classifica.find((c) => c.pos === riga.pos - 1);
+      messaggio = { titolo: 'Ti hanno superato', testo: `${sopra.nickname} ti ha passato: sei ${riga.pos}° in classifica.`, tipo: 'superato' };
+    } else if (ultima && Date.now() - ultima >= 72 * ORA && daInvio >= 7 * 24 * ORA) {
+      messaggio = { titolo: `${nome} ti aspetta`, testo: 'C\'è un tavolo che non hai ancora risolto.', tipo: 'inattivo' };
+    }
+    if (messaggio) console.log(`${gioco} → ${messaggio.tipo}: ${messaggio.testo}`);
+    if (!MANDA) continue;
+    let inviata = false;
+    for (const i of messaggio ? iscrizioni.filter((x) => x.user_id === utente) : []) {
+      try {
+        await webpush.sendNotification({ endpoint: i.endpoint, keys: { p256dh: i.p256dh, auth: i.auth } }, JSON.stringify(messaggio));
+        inviata = true;
+      } catch (e) {
+        if (e.statusCode === 404 || e.statusCode === 410)
+          await api(`push_giochi?endpoint=eq.${encodeURIComponent(i.endpoint)}`, { method: 'DELETE' });
+        else console.error(`errore di invio: ${e.statusCode || ''} ${e.message}`);
+      }
+    }
+    await api('push_giochi_stato', {
+      method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' },
+      body: JSON.stringify({ user_id: utente, gioco, posizione: riga ? riga.pos : null,
+        ultima_inviata: inviata ? new Date().toISOString() : prima.ultima_inviata || null }),
+    });
+  }
+}

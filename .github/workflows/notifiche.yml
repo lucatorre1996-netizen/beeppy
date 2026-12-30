@@ -102,3 +102,8 @@ jobs:
           fi
 
           eval node scripts/notifiche/invia.js $ARG
+
+          # gli altri giochi di lucatorre.it: un guasto qui non ferma Beeppy
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.manda }}" = "true" ]; then
+            VAPID_SUBJECT=mailto:lucatorre1996@gmail.com node scripts/notifiche/giochi.js --manda || echo "::warning::Notifiche degli altri giochi non inviate"
+          fi
