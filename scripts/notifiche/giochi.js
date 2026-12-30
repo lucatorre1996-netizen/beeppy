@@ -3,11 +3,17 @@
 const URL = process.env.SUPABASE_URL;
 const SERVIZIO = process.env.SUPABASE_SERVICE_ROLE;
 const MANDA = process.argv.includes('--manda');
-const NOMI = { sponda: 'Sponda!', gattoku: 'Gattoku', snaky: 'Snaky' };
+const NOMI = { sponda: 'Sponda!', gattoku: 'Gattoku', snaky: 'Snaky', capocciate: 'Capocciate!',
+  apposto: 'Tutto a Posto', sgombero: 'Sgombero!', alambicco: 'Alambicco', acchiappaluci: 'Acchiappaluci' };
 const INVITI = {
   sponda: 'C\'è un tavolo che non hai ancora risolto.',
   gattoku: 'Ci sono gatti ancora nascosti.',
   snaky: 'Le mele del giardino ti aspettano.',
+  capocciate: 'C\'è un avversario che aspetta la rivincita.',
+  apposto: 'C\'è una stanza ancora in disordine.',
+  sgombero: 'C\'è un magazzino ancora da sgomberare.',
+  alambicco: 'Le pozioni aspettano di essere travasate.',
+  acchiappaluci: 'Qualche lucina è scappata di nuovo.',
 };
 const ORA = 3600 * 1000;
 
