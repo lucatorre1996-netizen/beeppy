@@ -4,7 +4,7 @@ const URL = process.env.SUPABASE_URL;
 const SERVIZIO = process.env.SUPABASE_SERVICE_ROLE;
 const MANDA = process.argv.includes('--manda');
 const NOMI = { sponda: 'Sponda!', gattoku: 'Gattoku', snaky: 'Snaky', capocciate: 'Capocciate!',
-  apposto: 'Tutto a Posto', sgombero: 'Sgombero!', alambicco: 'Alambicco', acchiappaluci: 'Acchiappaluci', pagoda: 'Pagoda', palazzo: '\'O Palazzo', eroi: 'Eroi \'e Napule' };
+  apposto: 'Tutto a Posto', sgombero: 'Sgombero!', alambicco: 'Alambicco', acchiappaluci: 'Acchiappaluci', pagoda: 'Pagoda', palazzo: '\'O Palazzo', eroi: 'Eroi \'e Napule', chiorma: '\'A Chiorma', fortino: '\'O Fortino', raggi: 'Raggi!', curtile: '\'O Curtile', vruco: '\'O Vruco' };
 const INVITI = {
   sponda: 'C\'è un tavolo che non hai ancora risolto.',
   gattoku: 'Ci sono gatti ancora nascosti.',
@@ -15,6 +15,11 @@ const INVITI = {
   alambicco: 'Le pozioni aspettano di essere travasate.',
   acchiappaluci: 'Qualche lucina è scappata di nuovo.',
   palazzo: 'La gru è ferma: c\'è un palazzo da finire.',
+  chiorma: 'La chiorma aspetta il tuo ordine.',
+  fortino: 'I nemici sono alle porte del villaggio.',
+  raggi: 'Le lucine volanti sono tornate.',
+  curtile: 'Nel cortile c\'è un percorso da finire.',
+  vruco: '\'O vruco ha di nuovo fame.',
   eroi: 'Il quartiere ha bisogno di un eroe.',
   pagoda: 'C\'è un tavolo di tessere che ti aspetta.',
 };
