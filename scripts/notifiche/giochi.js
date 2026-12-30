@@ -3,7 +3,12 @@
 const URL = process.env.SUPABASE_URL;
 const SERVIZIO = process.env.SUPABASE_SERVICE_ROLE;
 const MANDA = process.argv.includes('--manda');
-const NOMI = { sponda: 'Sponda!' };
+const NOMI = { sponda: 'Sponda!', gattoku: 'Gattoku', snaky: 'Snaky' };
+const INVITI = {
+  sponda: 'C\'è un tavolo che non hai ancora risolto.',
+  gattoku: 'Ci sono gatti ancora nascosti.',
+  snaky: 'Le mele del giardino ti aspettano.',
+};
 const ORA = 3600 * 1000;
 
 const testa = { apikey: SERVIZIO, Authorization: `Bearer ${SERVIZIO}`, 'Content-Type': 'application/json' };
@@ -40,7 +45,7 @@ for (const [gioco, nome] of Object.entries(NOMI)) {
       const sopra = classifica.find((c) => c.pos === riga.pos - 1);
       messaggio = { titolo: 'Ti hanno superato', testo: `${sopra.nickname} ti ha passato: sei ${riga.pos}° in classifica.`, tipo: 'superato' };
     } else if (ultima && Date.now() - ultima >= 72 * ORA && daInvio >= 7 * 24 * ORA) {
-      messaggio = { titolo: `${nome} ti aspetta`, testo: 'C\'è un tavolo che non hai ancora risolto.', tipo: 'inattivo' };
+      messaggio = { titolo: `${nome} ti aspetta`, testo: INVITI[gioco], tipo: 'inattivo' };
     }
     if (messaggio) console.log(`${gioco} → ${messaggio.tipo}: ${messaggio.testo}`);
     if (!MANDA) continue;
